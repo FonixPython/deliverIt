@@ -11,3 +11,59 @@ generator client {
 datasource db {
   provider = "sqlite"
 }
+
+model User {
+  id               String             @id @default(uuid())
+  username         String             @unique
+  firstname        String
+  lastname         String
+  passwordHash     String
+  profilePicture   String
+  instanceAdmin    Boolean            @default(false)
+  accepted         Boolean            @default(false)
+  creationDate     DateTime           @default(now())
+  sessions         Session[]
+  FileObject       FileObject         @relation(fields: [profilePicture], references: [id], onDelete: Cascade)
+  groups           Group[]
+  groupPermissions GroupPermissions[]
+}
+
+model Session {
+  id           String   @id @default(uuid())
+  userId       String
+  ip           String
+  userAgent    String
+  creationDate DateTime @default(now())
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Group {
+  id               String             @id @default(uuid())
+  name             String             @unique
+  brandLogo        String
+  description      String
+  creatorId        String?
+  creationDate     DateTime           @default(now())
+  FileObject       FileObject         @relation(fields: [brandLogo], references: [id], onDelete: Cascade)
+  User             User?              @relation(fields: [creatorId], references: [id], onDelete: SetNull)
+  groupPermissions GroupPermissions[]
+}
+
+model GroupPermissions {
+  userId          String @id
+  groupId         String
+  permissionLevel String // member, admin, owner
+  Group           Group  @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  User            User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model FileObject {
+  id           String   @id @default(uuid())
+  filename     String
+  mimeType     String
+  size         Int
+  hash         String
+  creationDate DateTime @default(now())
+  users        User[]
+  groups       Group[]
+}

@@ -1,8 +1,3 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Get a free hosted Postgres database in seconds: `npx create-db`
-
 generator client {
   provider = "prisma-client"
   output   = "../generated/prisma"
@@ -13,19 +8,20 @@ datasource db {
 }
 
 model User {
-  id               String             @id @default(uuid())
-  username         String             @unique
-  firstname        String
-  lastname         String
-  passwordHash     String
-  profilePicture   String
-  instanceAdmin    Boolean            @default(false)
-  accepted         Boolean            @default(false)
-  creationDate     DateTime           @default(now())
-  sessions         Session[]
-  FileObject       FileObject         @relation(fields: [profilePicture], references: [id], onDelete: Cascade)
-  groups           Group[]
-  groupPermissions GroupPermissions[]
+  id                 String               @id @default(uuid())
+  username           String               @unique
+  firstname          String
+  lastname           String
+  passwordHash       String
+  profilePicture     String
+  instanceAdmin      Boolean              @default(false)
+  accepted           Boolean              @default(false)
+  creationDate       DateTime             @default(now())
+  sessions           Session[]
+  FileObject         FileObject           @relation(fields: [profilePicture], references: [id], onDelete: Cascade)
+  groups             Group[]
+  groupPermissions   GroupPermissions[]
+  projectPermissions ProjectPermissions[]
 }
 
 model Session {
@@ -50,7 +46,8 @@ model Group {
 }
 
 model GroupPermissions {
-  userId          String @id
+  id              String @id @default(uuid())
+  userId          String
   groupId         String
   permissionLevel String // member, admin, owner
   Group           Group  @relation(fields: [groupId], references: [id], onDelete: Cascade)
@@ -66,4 +63,45 @@ model FileObject {
   creationDate DateTime @default(now())
   users        User[]
   groups       Group[]
+  images       Image[]  @relation("FullresFile")
+  lowresimages Image[]  @relation("LowresFile")
+}
+
+model ProjectPermissions {
+  id        String  @id @default(uuid())
+  userId    String
+  projectId String
+  writePerm Boolean @default(false)
+  User      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Project {
+  id          String  @id @default(uuid())
+  owner       String
+  ownerType   String
+  title       String
+  description String
+  bannerImage String
+  images      Image[]
+}
+
+model SubClient {
+  id     String  @id @default(uuid())
+  name   String
+  email  String
+  done   Boolean
+  images Image[]
+}
+
+model Image {
+  id           String     @id @default(uuid())
+  projectId    String
+  clientId     String?
+  uploaderId   String
+  fileId       String
+  lowresFileId String
+  File         FileObject @relation("FullresFile", fields: [fileId], references: [id], onDelete: Cascade)
+  LowresFile   FileObject @relation("LowresFile", fields: [lowresFileId], references: [id], onDelete: Cascade)
+  Project      Project    @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  Client       SubClient? @relation(fields: [clientId], references: [id])
 }

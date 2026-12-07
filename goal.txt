@@ -1,0 +1,32 @@
+- Every instance has it's own branding, with a logo and name
+- Dark and light mode logo for branding
+- Every instance has a list of people to notify when a project is finished, this is done via email, but can be changed on a project to project basis
+- Every user has a permission level
+    - Admin: administrates the server
+        Create,edit,delete,approve user
+        Change permissions for projects
+        Change branding
+        View server stats
+        Approve projects, set project visibility, add video link (youtube embed)
+    - User: 
+        Register, edit password, edit profile picture, edit name, delete user
+        Create project, upload images, request review
+- Projects
+    - They have a title, a description, event date, creation date, permission tables
+    - Types
+        - Single event delivery:
+            - Single gallery with all of the images in one place
+            - Option for one or more embedded youtube videos
+            - Can be viewed in a public list
+        - Multi client shoot:
+            - Supports a photo booth type usecase
+            - Every client gets their own code on the spot when registering, this is displayed as a qr code
+            - Clients get their details recorded (name and email)
+            - When delivering the user can see each individual client, upload their images and notify them individually
+- Projects can be either public, link only or private
+- Uploaded images are stored twice:
+    - Full res: 85% JPEG, this is what get's downloaded and viewed when directly loaded
+    - Low res: 65% 2048px(On long side) WebP, this is what gets served when loading the gallery, it's shit quality for better load times
+- Extra features
+    - Syncing ability to STUDIO app (user sync, auto project creation, embedded gallery)
+    - Responsive web design (tailwind)

@@ -1,8 +1,8 @@
 - Write database structure [DONE]
 - Implement users on backend
-    - Auth middleware
-    - Regsitration
-    - Login
+    - Auth middleware [DONE]
+    - Regsitration [DONE]
+    - Login 
     - Detail editing
     - Deletion
 - Implement basic projects on backend

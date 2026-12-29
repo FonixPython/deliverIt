@@ -1,6 +1,5 @@
 generator client {
-  provider = "prisma-client"
-  output   = "../generated/prisma"
+  provider = "prisma-client-js"
 }
 
 datasource db {
@@ -13,15 +12,14 @@ model User {
   firstname          String
   lastname           String
   passwordHash       String
-  profilePicture     String
-  instanceAdmin      Boolean              @default(false)
+  profilePicture     String?
+  isAdmin            Boolean              @default(false)
   accepted           Boolean              @default(false)
   creationDate       DateTime             @default(now())
   sessions           Session[]
-  FileObject         FileObject           @relation(fields: [profilePicture], references: [id], onDelete: Cascade)
-  groups             Group[]
-  groupPermissions   GroupPermissions[]
+  FileObject         FileObject?          @relation(fields: [profilePicture], references: [id], onDelete: Cascade)
   projectPermissions ProjectPermissions[]
+  images             Image[]
 }
 
 model Session {
@@ -33,27 +31,6 @@ model Session {
   user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
-model Group {
-  id               String             @id @default(uuid())
-  name             String             @unique
-  brandLogo        String
-  description      String
-  creatorId        String?
-  creationDate     DateTime           @default(now())
-  FileObject       FileObject         @relation(fields: [brandLogo], references: [id], onDelete: Cascade)
-  User             User?              @relation(fields: [creatorId], references: [id], onDelete: SetNull)
-  groupPermissions GroupPermissions[]
-}
-
-model GroupPermissions {
-  id              String @id @default(uuid())
-  userId          String
-  groupId         String
-  permissionLevel String // member, admin, owner
-  Group           Group  @relation(fields: [groupId], references: [id], onDelete: Cascade)
-  User            User   @relation(fields: [userId], references: [id], onDelete: Cascade)
-}
-
 model FileObject {
   id           String   @id @default(uuid())
   filename     String
@@ -62,7 +39,6 @@ model FileObject {
   hash         String
   creationDate DateTime @default(now())
   users        User[]
-  groups       Group[]
   images       Image[]  @relation("FullresFile")
   lowresimages Image[]  @relation("LowresFile")
 }
@@ -73,35 +49,43 @@ model ProjectPermissions {
   projectId String
   writePerm Boolean @default(false)
   User      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  Project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
 }
 
 model Project {
-  id          String  @id @default(uuid())
-  owner       String
-  ownerType   String
-  title       String
-  description String
-  bannerImage String
-  images      Image[]
+  id                 String               @id @default(uuid())
+  owner              String
+  ownerType          String
+  title              String
+  description        String
+  bannerImage        String
+  isMultiClient      Boolean              @default(false)
+  visibility         String               @default("private") // public,link-only,private
+  images             Image[]
+  projectPermissions ProjectPermissions[]
+  subClients         SubClient[]
 }
 
 model SubClient {
-  id     String  @id @default(uuid())
-  name   String
-  email  String
-  done   Boolean
-  images Image[]
+  id        String   @id @default(uuid())
+  projectId String?
+  name      String
+  email     String
+  done      Boolean
+  images    Image[]
+  Project   Project? @relation(fields: [projectId], references: [id])
 }
 
 model Image {
   id           String     @id @default(uuid())
   projectId    String
   clientId     String?
-  uploaderId   String
+  uploaderId   String?
   fileId       String
   lowresFileId String
   File         FileObject @relation("FullresFile", fields: [fileId], references: [id], onDelete: Cascade)
   LowresFile   FileObject @relation("LowresFile", fields: [lowresFileId], references: [id], onDelete: Cascade)
   Project      Project    @relation(fields: [projectId], references: [id], onDelete: Cascade)
   Client       SubClient? @relation(fields: [clientId], references: [id])
+  Uploader     User?      @relation(fields: [uploaderId], references: [id], onDelete: SetNull)
 }

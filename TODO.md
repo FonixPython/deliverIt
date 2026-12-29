@@ -1,0 +1,23 @@
+- Write database structure [DONE]
+- Implement users on backend
+    - Auth middleware
+    - Regsitration
+    - Login
+    - Detail editing
+    - Deletion
+- Implement basic projects on backend
+
+    - Creation
+    - Editing
+    - Deletion
+    - Permission handling for users
+- Implement multi client projects on backend
+    - Creation
+    - Editing
+    - New sub client registration for photo booth
+    - Sub client listing, editing, deleting
+    - Email notification individually for clients's finished works
+- Implement Images on backend
+    - Uploads
+    - Transcoding to suitable formats
+    - Assigning to sub clients

@@ -89,3 +89,8 @@ model Image {
   Client       SubClient? @relation(fields: [clientId], references: [id])
   Uploader     User?      @relation(fields: [uploaderId], references: [id], onDelete: SetNull)
 }
+
+model InstanceParameter {
+  id    String @id @unique
+  value String
+}

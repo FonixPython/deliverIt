@@ -133,6 +133,44 @@ export async function GetAllProjects(req: Request & Record<string, any>, res: Re
     }
 }
 
+export const EditProjectPermissionsBody = z.object({
+    projectId: z.string().min(1),
+    userId: z.string().min(1),
+    writePerm: z.boolean(),
+})
+
+export async function EditProjectPermissions(req: Request & Record<string, any>, res: Response) {
+    try {
+        const existingProject = await prisma.project.findUniqueOrThrow({ where: { id: req.body.projectId } })
+        if (req.user?.permission !== "admin" && existingProject.owner !== req.user.id) {
+            return res.status(403).json({ error: "Unauthorized!", detail: "Only admins and the project owner can change permissions for this project!" })
+        }
+        if (req.body.userId === existingProject.owner) {
+            return res.status(400).json({ error: "Invalid request!", detail: "The project owner always has write permission, it cannot be changed!" })
+        }
+        const targetUser = await prisma.user.findUnique({ where: { id: req.body.userId }, select: { id: true } })
+        if (!targetUser) {
+            return res.status(404).json({ error: "Not found!", detail: "User does not exist!" })
+        }
+        const existingPermission = await prisma.projectPermissions.findFirst({ where: { projectId: existingProject.id, userId: req.body.userId } })
+        if (req.body.writePerm) {
+            if (existingPermission) {
+                await prisma.projectPermissions.update({ where: { id: existingPermission.id }, data: { writePerm: true } })
+            } else {
+                await prisma.projectPermissions.create({ data: { projectId: existingProject.id, userId: req.body.userId, writePerm: true } })
+            }
+        } else if (existingPermission) {
+            await prisma.projectPermissions.delete({ where: { id: existingPermission.id } })
+        }
+        return res.status(200).json({ error: "Successfully changed permissions!", detail: "Successfully updated project permissions!" })
+    } catch (e) {
+        if (e instanceof Prisma.PrismaClientKnownRequestError && e.code == "P2025") {
+            return res.status(404).json({ error: "Not found!", detail: "Project or permission does not exist!" })
+        }
+        return res.status(500).json({ error: "Server error!", detail: "Unknown server error, try again later!" })
+    }
+}
+
 export const GetProjectBody = z.object({
     projectId: z.string().min(1),
 })
@@ -151,7 +189,7 @@ export async function GetProject(req: Request & Record<string, any>, res: Respon
                     }
                 },
                 subClients: false,
-                projectPermissions: { include: { User: { select: { id: true, username: true } } } }
+                projectPermissions: { include: (req.user?.permission === "user" || req.user?.permission === "admin") ? { User: { select: { id: true, username: true } } } : {} }
             }
         })
         if (result.visibility == "private" && req.user?.permission !== "user" && req.user?.permission !== "admin") {

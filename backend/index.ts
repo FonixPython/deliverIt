@@ -1,6 +1,7 @@
 import express from "express"
 import cookieParser from "cookie-parser";
 import { router } from "./routes";
+import { initInstanceParameters } from "./db";
 
 import os from "os"
 import path from "path"
@@ -27,6 +28,7 @@ app.use("/", router)
 
 async function startServer() {
     try {
+        await initInstanceParameters();
         app.listen(PORT, () => {
             console.log("Server is Running");
             console.log(`http://localhost:${PORT}`);

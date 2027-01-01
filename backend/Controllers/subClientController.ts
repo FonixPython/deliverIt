@@ -160,7 +160,7 @@ export async function GetSubClient(req: Request & Record<string, any>, res: Resp
         if (!result.Project) {
             return res.status(404).json({ error: "Not found!", detail: "Project does not exist!" })
         }
-        if (result.Project.visibility == "private" && req.user?.permission !== "admin") {
+        if (result.Project.visibility == "private" && req.user?.permission !== "admin" && req.user?.permission !== "user") {
             const hasWritePerm = result.Project.owner === req.user.id || await prisma.projectPermissions.findFirst({ where: { projectId: result.Project.id, userId: req.user.id, writePerm: true } })
             if (!hasWritePerm) {
                 return res.status(403).json({ error: "Unauthorized!", detail: "You do not have permission to view this project!" })

@@ -6,13 +6,14 @@
     - Logout [DONE]
     - Detail editing [DONE]
     - Change Password [DONE]
+    - Change Profile Picture [DONE]
     - Deletion [DONE]
 - Implement basic projects on backend
     - Creation [DONE]
     - Editing [DONE]
     - Deletion [DONE]
     - Get [DONE]
-    - Permission handling for users
+    - Permission handling for users [DONE]
 - Implement multi client projects on backend
     - Creation [DONE]
     - Editing [DONE]
@@ -23,3 +24,8 @@
     - Uploads
     - Transcoding to suitable formats
     - Assigning to sub clients
+- Instance specific settings
+  - Instance name
+  - Instance banner
+  - Instance description
+  - Default emails to notify

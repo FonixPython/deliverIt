@@ -1,3 +1,9 @@
+---
+name: "deliverIt Project Guide"
+description: "Architecture, stack, and coding conventions for deliverIt"
+alwaysApply: true
+---
+
 # CONTINUE.md — deliverIt Project Guide
 
 ## 1. Project Overview

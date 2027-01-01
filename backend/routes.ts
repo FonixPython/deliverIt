@@ -1,7 +1,7 @@
 import express from 'express';
 import { validateBody } from './Middleware/requestValidation';
 import { RegisterUser, RegisterUserBody, LoginUser, LoginUserBody, LogoutUser, DeleteUser, DeleteUserBody, ChangePassword, ChangePasswordBody, EditUser, EditUserBody } from './Controllers/userController';
-import { CreateProject, CreateProjectBody, EditProject, EditProjectBody } from './Controllers/projectController';
+import { CreateProject, CreateProjectBody, EditProject, EditProjectBody, DeleteProject, DeleteProjectBody } from './Controllers/projectController';
 import { auth } from './Middleware/auth';
 export const router = express.Router();
 
@@ -17,5 +17,7 @@ router.post("/api/changePassword", validateBody(ChangePasswordBody), auth("user"
 // Projects
 
 router.post("/api/createProject", validateBody(CreateProjectBody), auth("user"), CreateProject)
+router.post("/api/editProject", validateBody(EditProjectBody), auth("user"), EditProject)
+router.post("/api/deleteProject", validateBody(DeleteProjectBody), auth("user"), DeleteProject)
 
 

@@ -9,12 +9,12 @@
     - Deletion [DONE]
 - Implement basic projects on backend
     - Creation [DONE]
-    - Editing 
-    - Deletion
+    - Editing [DONE]
+    - Deletion [DONE]
     - Permission handling for users
 - Implement multi client projects on backend
     - Creation [DONE]
-    - Editing
+    - Editing [DONE]
     - New sub client registration for photo booth
     - Sub client listing, editing, deleting
     - Email notification individually for clients's finished works

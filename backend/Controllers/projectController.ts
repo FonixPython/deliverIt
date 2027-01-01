@@ -2,6 +2,11 @@ import { z } from "zod"
 import { Request, Response } from "express";
 import { prisma } from "../db"
 import { Prisma } from "@prisma/client";
+import bcrypt from "bcrypt"
+import fs from "fs/promises"
+import path from "path"
+
+const FILES_DIR = path.join(__dirname, "..", "files")
 
 export const ProjectVisibility = z.enum(["public", "link-only", "private"])
 
@@ -64,6 +69,74 @@ export async function EditProject(req: Request & Record<string, any>, res: Respo
             }
         })
         return res.status(200).json({ error: "Successfully edited project!", detail: "Successfully edited project details!" })
+    } catch (e) {
+        if (e instanceof Prisma.PrismaClientKnownRequestError && e.code == "P2025") {
+            return res.status(404).json({ error: "Not found!", detail: "Project does not exist!" })
+        }
+        return res.status(500).json({ error: "Server error!", detail: "Unknown server error, try again later!" })
+    }
+}
+
+export const DeleteProjectBody = z.object({
+    projectId: z.string().min(1),
+    password: z.string().min(8).max(128).optional(),
+})
+
+export async function DeleteProject(req: Request & Record<string, any>, res: Response) {
+    try {
+        const existingProject = await prisma.project.findUniqueOrThrow({ where: { id: req.body.projectId } })
+        if (req.user?.permission !== "admin") {
+            if (existingProject.owner !== req.user.id) {
+                return res.status(403).json({ error: "Unauthorized!", detail: "Only admins and the project owner can delete this project!" })
+            }
+            if (!req.body.password || !(await bcrypt.compare(req.body.password, req.user.passwordHash))) {
+                return res.status(403).json({ error: "Unauthorized!", detail: "Incorrect password!" })
+            }
+        }
+        const images = await prisma.image.findMany({ where: { projectId: existingProject.id }, select: { fileId: true, lowresFileId: true } })
+        const fileIds = [...new Set(images.flatMap((image) => [image.fileId, image.lowresFileId]))]
+        const fileObjects = await prisma.fileObject.findMany({ where: { id: { in: fileIds } }, select: { filename: true } })
+        await prisma.fileObject.deleteMany({ where: { id: { in: fileIds } } })
+        await Promise.all(fileObjects.map(async (fileObject) => {
+            try { await fs.unlink(path.join(FILES_DIR, fileObject.filename)) } catch { }
+        }))
+        await prisma.project.delete({ where: { id: existingProject.id } })
+        return res.status(200).json({ error: "Successfully deleted project!", detail: "Successfully deleted project, along with all associated images and files!" })
+    } catch (e) {
+        if (e instanceof Prisma.PrismaClientKnownRequestError && e.code == "P2025") {
+            return res.status(404).json({ error: "Not found!", detail: "Project does not exist!" })
+        }
+        return res.status(500).json({ error: "Server error!", detail: "Unknown server error, try again later!" })
+    }
+}
+
+export const CreateSubClientBody = z.object({
+    projectId: z.string().min(1),
+    name: z.string().min(2).max(64),
+    email: z.email(),
+})
+
+export async function CreateSubClient(req: Request & Record<string, any>, res: Response) {
+    try {
+        const existingProject = await prisma.project.findUniqueOrThrow({ where: { id: req.body.projectId } })
+        if (!existingProject.isMultiClient) {
+            return res.status(400).json({ error: "Invalid request!", detail: "Sub clients can only be registered on multi client projects!" })
+        }
+        if (req.user?.permission !== "admin") {
+            const hasWritePerm = existingProject.owner === req.user.id || await prisma.projectPermissions.findFirst({ where: { projectId: existingProject.id, userId: req.user.id, writePerm: true } })
+            if (!hasWritePerm) {
+                return res.status(403).json({ error: "Unauthorized!", detail: "You do not have write permission for this project!" })
+            }
+        }
+        const result = await prisma.subClient.create({
+            data: {
+                projectId: existingProject.id,
+                name: req.body.name,
+                email: req.body.email,
+                done: false
+            }
+        })
+        return res.status(200).json({ error: "Successfully registered sub client!", detail: "Sub client registered, the returned code is their unique identifier, display it as a QR code!", code: result.id })
     } catch (e) {
         if (e instanceof Prisma.PrismaClientKnownRequestError && e.code == "P2025") {
             return res.status(404).json({ error: "Not found!", detail: "Project does not exist!" })

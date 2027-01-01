@@ -2,17 +2,18 @@
 - Implement users on backend
     - Auth middleware [DONE]
     - Regsitration [DONE]
-    - Login 
-    - Detail editing
-    - Deletion
+    - Login [DONE]
+    - Logout [DONE]
+    - Detail editing [DONE]
+    - Change Password [DONE]
+    - Deletion [DONE]
 - Implement basic projects on backend
-
-    - Creation
-    - Editing
+    - Creation [DONE]
+    - Editing 
     - Deletion
     - Permission handling for users
 - Implement multi client projects on backend
-    - Creation
+    - Creation [DONE]
     - Editing
     - New sub client registration for photo booth
     - Sub client listing, editing, deleting

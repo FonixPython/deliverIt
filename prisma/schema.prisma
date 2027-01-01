@@ -55,7 +55,6 @@ model ProjectPermissions {
 model Project {
   id                 String               @id @default(uuid())
   owner              String
-  ownerType          String
   title              String
   description        String
   bannerImage        String

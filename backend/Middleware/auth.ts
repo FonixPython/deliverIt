@@ -11,6 +11,7 @@ export interface User {
     email: string,
     permission: PermissionLevel,
     creationDate: Date,
+    passwordHash: string,
     profilePicture?: string
 }
 
@@ -34,6 +35,7 @@ export function auth(level: PermissionLevel) {
                 email: tokenResult.user.email,
                 permission: tokenResult.user.accepted ? (tokenResult.user.isAdmin ? "admin" : "user") : "none",
                 creationDate: tokenResult.user.creationDate,
+                passwordHash: tokenResult.user.passwordHash,
                 profilePicture: tokenResult.user.profilePicture || null
             }
             if (!tokenResult.user.accepted) {

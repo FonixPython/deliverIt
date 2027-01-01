@@ -6,7 +6,7 @@ import bcrypt from "bcrypt"
 import fs from "fs/promises"
 import path from "path"
 
-const FILES_DIR = path.join(__dirname, "..", "files")
+const FILES_DIR = path.join(__dirname, "..", process.env.FILES_PATH || "files")
 
 export const ProjectVisibility = z.enum(["public", "link-only", "private"])
 
@@ -110,33 +110,55 @@ export async function DeleteProject(req: Request & Record<string, any>, res: Res
     }
 }
 
-export const CreateSubClientBody = z.object({
+export async function GetPublicProjects(req: Request & Record<string, any>, res: Response) {
+    try {
+        const result = await prisma.project.findMany({
+            where: { visibility: "public" },
+            orderBy: { creationDate: "asc" }
+        })
+        return res.status(200).json({ error: "Successfully fetched public projects!", detail: "Successfully fetched all public projects!", projects: result })
+    } catch (e) {
+        return res.status(500).json({ error: "Server error!", detail: "Unknown server error, try again later!" })
+    }
+}
+
+export async function GetAllProjects(req: Request & Record<string, any>, res: Response) {
+    try {
+        const result = await prisma.project.findMany({
+            orderBy: { creationDate: "asc" }
+        })
+        return res.status(200).json({ error: "Successfully fetched projects!", detail: "Successfully fetched all projects!", projects: result })
+    } catch (e) {
+        return res.status(500).json({ error: "Server error!", detail: "Unknown server error, try again later!" })
+    }
+}
+
+export const GetProjectBody = z.object({
     projectId: z.string().min(1),
-    name: z.string().min(2).max(64),
-    email: z.email(),
 })
 
-export async function CreateSubClient(req: Request & Record<string, any>, res: Response) {
+export async function GetProject(req: Request & Record<string, any>, res: Response) {
     try {
-        const existingProject = await prisma.project.findUniqueOrThrow({ where: { id: req.body.projectId } })
-        if (!existingProject.isMultiClient) {
-            return res.status(400).json({ error: "Invalid request!", detail: "Sub clients can only be registered on multi client projects!" })
-        }
-        if (req.user?.permission !== "admin") {
-            const hasWritePerm = existingProject.owner === req.user.id || await prisma.projectPermissions.findFirst({ where: { projectId: existingProject.id, userId: req.user.id, writePerm: true } })
-            if (!hasWritePerm) {
-                return res.status(403).json({ error: "Unauthorized!", detail: "You do not have write permission for this project!" })
-            }
-        }
-        const result = await prisma.subClient.create({
-            data: {
-                projectId: existingProject.id,
-                name: req.body.name,
-                email: req.body.email,
-                done: false
+        const result = await prisma.project.findUniqueOrThrow({
+            where: { id: req.body.projectId },
+            include: {
+                images: {
+                    include: {
+                        File: true,
+                        LowresFile: true,
+                        Uploader: { select: { id: true, username: true } },
+                        Client: { select: { id: true, name: true } }
+                    }
+                },
+                subClients: false,
+                projectPermissions: { include: { User: { select: { id: true, username: true } } } }
             }
         })
-        return res.status(200).json({ error: "Successfully registered sub client!", detail: "Sub client registered, the returned code is their unique identifier, display it as a QR code!", code: result.id })
+        if (result.visibility == "private" && req.user?.permission !== "user" && req.user?.permission !== "admin") {
+            return res.status(403).json({ error: "Unauthorized!", detail: "Private projects can only be viewed by registered users!" })
+        }
+        const owner = await prisma.user.findUnique({ where: { id: result.owner }, select: { id: true, username: true } })
+        return res.status(200).json({ error: "Successfully fetched project!", detail: "Successfully fetched project with all associated data!", project: result, owner })
     } catch (e) {
         if (e instanceof Prisma.PrismaClientKnownRequestError && e.code == "P2025") {
             return res.status(404).json({ error: "Not found!", detail: "Project does not exist!" })
@@ -144,3 +166,4 @@ export async function CreateSubClient(req: Request & Record<string, any>, res: R
         return res.status(500).json({ error: "Server error!", detail: "Unknown server error, try again later!" })
     }
 }
+

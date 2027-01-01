@@ -193,3 +193,29 @@ export async function ChangePassword(req: Request & Record<string, any>, res: Re
         return res.status(500).json({ error: "Server error!", detail: "Unknown server error, try again later!" })
     }
 }
+
+export async function GetCurrentUser(req: Request & Record<string, any>, res: Response) {
+    const { passwordHash, ...user } = req.user
+    return res.status(200).json({ error: "Successfully fetched user!", detail: "Successfully fetched current user information!", user })
+}
+
+export async function GetAllUsers(req: Request & Record<string, any>, res: Response) {
+    try {
+        const result = await prisma.user.findMany({
+            select: {
+                id: true,
+                username: true,
+                firstname: true,
+                lastname: true,
+                email: true,
+                profilePicture: true,
+                isAdmin: true,
+                accepted: true,
+                creationDate: true
+            }
+        })
+        return res.status(200).json({ error: "Successfully fetched users!", detail: "Successfully fetched all users!", users: result })
+    } catch (e) {
+        return res.status(500).json({ error: "Server error!", detail: "Unknown server error, try again later!" })
+    }
+}

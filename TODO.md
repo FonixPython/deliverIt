@@ -11,12 +11,13 @@
     - Creation [DONE]
     - Editing [DONE]
     - Deletion [DONE]
+    - Get [DONE]
     - Permission handling for users
 - Implement multi client projects on backend
     - Creation [DONE]
     - Editing [DONE]
-    - New sub client registration for photo booth
-    - Sub client listing, editing, deleting
+    - New sub client registration for photo booth [DONE]
+    - Sub client listing, editing, deleting [DONE]
     - Email notification individually for clients's finished works
 - Implement Images on backend
     - Uploads

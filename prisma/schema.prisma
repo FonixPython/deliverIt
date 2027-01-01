@@ -60,6 +60,7 @@ model Project {
   bannerImage        String
   isMultiClient      Boolean              @default(false)
   visibility         String               @default("private") // public,link-only,private
+  creationDate       DateTime             @default(now())
   images             Image[]
   projectPermissions ProjectPermissions[]
   subClients         SubClient[]

@@ -21,9 +21,9 @@
     - Sub client listing, editing, deleting [DONE]
     - Email notification individually for clients's finished works
 - Implement Images on backend
-    - Uploads
-    - Transcoding to suitable formats
-    - Assigning to sub clients
+    - Uploads [DONE]
+    - Transcoding to suitable formats [DONE]
+    - Assigning to sub clients [DONE]
 - Instance specific settings
   - Instance name
   - Instance banner

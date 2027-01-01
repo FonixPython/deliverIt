@@ -1,10 +1,12 @@
-import express from 'express';
+import express from "express";
 import { validateBody } from './Middleware/requestValidation';
 import { RegisterUser, RegisterUserBody, LoginUser, LoginUserBody, LogoutUser, DeleteUser, DeleteUserBody, ChangePassword, ChangePasswordBody, EditUser, EditUserBody, GetCurrentUser, GetAllUsers } from './Controllers/userController';
 import { CreateProject, CreateProjectBody, EditProject, EditProjectBody, DeleteProject, DeleteProjectBody, GetPublicProjects, GetAllProjects, GetProject, GetProjectBody, EditProjectPermissions, EditProjectPermissionsBody } from './Controllers/projectController';
 import { CreateSubClient, CreateSubClientBody, EditSubClient, EditSubClientBody, DeleteSubClient, DeleteSubClientBody, GetAllSubClients, GetProjectSubClients, GetProjectSubClientsBody, GetSubClient, GetSubClientBody } from './Controllers/subClientController';
-import { UploadProfilePicture } from './Controllers/uploadController';
+import { uploadPictureMiddleware } from './Controllers/uploadController';
+import { UploadImage, UploadImageBody } from './Controllers/imageController';
 import { auth } from './Middleware/auth';
+import { UploadProfilePicture } from './Controllers/pfpController';
 export const router = express.Router();
 
 // Users
@@ -20,7 +22,8 @@ router.post("/api/getAllUsers", auth("admin"), GetAllUsers)
 
 // Uploads
 
-router.post("/api/uploadProfilePicture", auth("user"), UploadProfilePicture)
+router.post("/api/uploadProfilePicture", auth("user"), uploadPictureMiddleware, UploadProfilePicture)
+router.post("/api/uploadImage", auth("user"), uploadPictureMiddleware, validateBody(UploadImageBody), UploadImage)
 
 // Projects
 
@@ -40,5 +43,6 @@ router.post("/api/deleteSubClient", validateBody(DeleteSubClientBody), auth("use
 router.post("/api/getAllSubClients", auth("admin"), GetAllSubClients)
 router.post("/api/getProjectSubClients", validateBody(GetProjectSubClientsBody), auth("user"), GetProjectSubClients)
 router.post("/api/getSubClient", validateBody(GetSubClientBody), auth("user"), GetSubClient)
+
 
 

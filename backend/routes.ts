@@ -7,7 +7,11 @@ import { uploadPictureMiddleware } from './Controllers/uploadController';
 import { UploadImage, UploadImageBody } from './Controllers/imageController';
 import { auth } from './Middleware/auth';
 import { UploadProfilePicture } from './Controllers/pfpController';
+import { ServeFile } from './Controllers/serveController';
 export const router = express.Router();
+
+// Serving files
+router.get("/api/serveFile/:fileId", auth("none"), ServeFile)
 
 // Users
 
@@ -43,6 +47,4 @@ router.post("/api/deleteSubClient", validateBody(DeleteSubClientBody), auth("use
 router.post("/api/getAllSubClients", auth("admin"), GetAllSubClients)
 router.post("/api/getProjectSubClients", validateBody(GetProjectSubClientsBody), auth("user"), GetProjectSubClients)
 router.post("/api/getSubClient", validateBody(GetSubClientBody), auth("user"), GetSubClient)
-
-
 
